@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClearCut | Free background remover</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="#">ClearCut</a>
+  <nav><a href="#tool">Remove</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+</header>
+<div class="themes">
+  <span>Site colour</span>
+  <button class="dot" data-theme="#1d4ed8" style="background:#1d4ed8" aria-label="Blue"></button>
+  <button class="dot" data-theme="#0e7490" style="background:#0e7490" aria-label="Teal"></button>
+  <button class="dot" data-theme="#6d28d9" style="background:#6d28d9" aria-label="Purple"></button>
+  <button class="dot" data-theme="#be123c" style="background:#be123c" aria-label="Red"></button>
+  <button class="dot" data-theme="#15803d" style="background:#15803d" aria-label="Green"></button>
+  <input type="color" id="themePick" value="#1d4ed8" aria-label="Any site colour">
+</div>
+<main>
+  <section class="hero">
+    <h1>Remove image backgrounds in seconds</h1>
+    <p>Upload a photo, pick a new background colour, and download. No sign-up.</p>
+  </section>
+  <section id="tool" class="card">
+    <label id="drop" for="file" data-max="{{ max_mb }}">
+      <strong>Choose a picture</strong>
+      <span>or drag it here. JPG, PNG or WEBP, up to {{ max_mb }} MB</span>
+    </label>
+    <input type="file" id="file" accept="image/jpeg,image/png,image/webp">
+    <p id="status" role="status"></p>
+    <div id="result" hidden>
+      <div class="pair">
+        <figure><img id="before" alt="Your original picture"><figcaption>Original</figcaption></figure>
+        <figure><canvas id="after"></canvas><figcaption>Result</figcaption></figure>
+      </div>
+      <h3>Background colour</h3>
+      <div class="swatches">
+        <button class="sw checker on" data-bg="" aria-label="Transparent"></button>
+        <button class="sw" data-bg="#ffffff" style="background:#ffffff" aria-label="White"></button>
+        <button class="sw" data-bg="#000000" style="background:#000000" aria-label="Black"></button>
+        <button class="sw" data-bg="#1d4ed8" style="background:#1d4ed8" aria-label="Blue"></button>
+        <button class="sw" data-bg="#38bdf8" style="background:#38bdf8" aria-label="Sky blue"></button>
+        <button class="sw" data-bg="#dc2626" style="background:#dc2626" aria-label="Red"></button>
+        <button class="sw" data-bg="#16a34a" style="background:#16a34a" aria-label="Green"></button>
+        <button class="sw" data-bg="#facc15" style="background:#facc15" aria-label="Yellow"></button>
+        <label class="any">Any colour <input type="color" id="bgPick" value="#93c5fd"></label>
+      </div>
+      <button id="download" class="btn">Download PNG</button>
+    </div>
+  </section>
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="grid">
+      <div class="card"><b>1. Upload</b><p>Pick a photo from your phone or computer.</p></div>
+      <div class="card"><b>2. Remove</b><p>The server finds the subject and clears the background.</p></div>
+      <div class="card"><b>3. Download</b><p>Choose a colour or keep it transparent, then save.</p></div>
+    </div>
+  </section>
+  <section id="faq">
+    <h2>Questions</h2>
+    <details><summary>Are my pictures saved?</summary><p>No. The app processes each picture in memory and does not keep a copy.</p></details>
+    <details><summary>Which photos work best?</summary><p>Clear photos where the person or object stands out from the background.</p></details>
+    <details><summary>Why is the first picture slow?</summary><p>A free server may sleep when nobody is using it and needs time to wake up.</p></details>
+  </section>
+</main>
+<footer>&copy; 2026 ClearCut</footer>
+<script src="/app.js"></script>
+</body>
+</html>

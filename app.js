@@ -50,10 +50,10 @@ async function shrink(file, max = 1600) {
   return new Promise((done) => c.toBlob(done, "image/png"));
 }
 
-async function removeInBrowser(file) {
+async function removeInBrowser(file, model) {
   const { removeBackground } = await import(LIB);
   return removeBackground(await shrink(file), {
-    model: "isnet_fp16",
+    model,
     output: { format: "image/png" },
     progress: (key, current, total) => {
       $("status").textContent = key.startsWith("fetch") && total
@@ -88,10 +88,19 @@ async function upload(file) {
   $("status").textContent = "Removing background... please wait.";
   try {
     let blob, basic = false;
-    try {
-      blob = await removeInBrowser(file);
-    } catch (err) {
-      console.warn("Strong AI failed, using the server", err);
+    let reason = "";
+    // try the best model first, then a lighter one, then the server
+    for (const model of ["isnet_fp16", "isnet_quint8"]) {
+      try {
+        blob = await removeInBrowser(file, model);
+        break;
+      } catch (err) {
+        console.warn(model, err);
+        reason = String((err && err.message) || err).slice(0, 160);
+        $("status").textContent = "Trying a lighter AI... please wait.";
+      }
+    }
+    if (!blob) {
       $("status").textContent = "Using the basic version... please wait.";
       blob = await removeOnServer(file);
       basic = true;
@@ -102,7 +111,7 @@ async function upload(file) {
     baseName = file.name.replace(/\.[^.]+$/, "");
     draw();
     $("result").hidden = false;
-    $("status").textContent = basic ? "Done (basic quality: the strong AI could not run)." : "Done!";
+    $("status").textContent = basic ? `Done (basic quality). Strong AI error: ${reason}` : "Done!";
   } catch (err) {
     $("status").textContent = err instanceof TypeError ? "No connection. Check your internet." : err.message;
   } finally {

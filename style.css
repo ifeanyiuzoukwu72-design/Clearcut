@@ -1,0 +1,32 @@
+:root{--main:#1d4ed8;--on:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,sans-serif;color:#0f172a;line-height:1.5;background:color-mix(in srgb,var(--main) 6%,#fff)}
+[hidden]{display:none!important}
+header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;padding:16px 5%;background:var(--main);color:var(--on)}
+header a{color:inherit;text-decoration:none;margin-right:16px}
+.logo{font-weight:800;font-size:1.3rem}
+.themes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px}
+.dot,.sw{width:34px;height:34px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer}
+input[type=color]{width:44px;height:34px;border:0;padding:0;background:none;cursor:pointer}
+main{max-width:860px;margin:auto;padding:0 16px}
+.hero{text-align:center;padding:24px 0}
+h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.15;margin:0;color:color-mix(in srgb,var(--main) 80%,#000)}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 8px 30px #0f172a14}
+#drop{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:40px 16px;border:2px dashed var(--main);border-radius:12px;cursor:pointer}
+#drop strong,.btn{background:var(--main);color:var(--on);padding:12px 24px;border-radius:999px}
+#drop.over{background:color-mix(in srgb,var(--main) 10%,#fff)}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#file:focus-visible+#status{outline:3px solid var(--main)}
+#status{text-align:center;font-weight:600}
+.pair,.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+figure{margin:0;text-align:center}
+figure img,canvas{max-width:100%;max-height:420px;border-radius:12px}
+.checker,canvas.checker{background:repeating-conic-gradient(#e2e8f0 0 25%,#fff 0 50%) 0 0/20px 20px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+.sw.on{outline:3px solid var(--main);outline-offset:2px}
+.any{display:flex;align-items:center;gap:6px}
+.btn{border:0;font:inherit;font-weight:700;cursor:pointer;width:100%}
+section{margin-bottom:40px}
+details{background:#fff;border-radius:10px;padding:12px 16px;margin-bottom:8px}
+footer{text-align:center;padding:24px;background:var(--main);color:var(--on)}

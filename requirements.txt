@@ -1,4 +1,5 @@
 flask>=3.0
 gunicorn>=22.0
 pillow>=10.0
-rembg[cpu]>=2.0.69
+numpy>=1.26
+onnxruntime>=1.20

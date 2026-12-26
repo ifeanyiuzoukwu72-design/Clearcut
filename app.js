@@ -37,6 +37,44 @@ function choose(colour, button) {
 document.querySelectorAll(".sw").forEach((s) => (s.onclick = () => choose(s.dataset.bg, s)));
 $("bgPick").oninput = (e) => choose(e.target.value, null);
 
+// ---- the strong AI runs inside the browser ----
+const LIB = "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+
+async function shrink(file, max = 1600) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * k);
+  c.height = Math.round(img.height * k);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return new Promise((done) => c.toBlob(done, "image/png"));
+}
+
+async function removeInBrowser(file) {
+  const { removeBackground } = await import(LIB);
+  return removeBackground(await shrink(file), {
+    model: "isnet_fp16",
+    output: { format: "image/png" },
+    progress: (key, current, total) => {
+      $("status").textContent = key.startsWith("fetch") && total
+        ? `Downloading the AI (first time only)... ${Math.round((current / total) * 100)}%`
+        : "Removing background... please wait.";
+    },
+  });
+}
+
+// ---- backup: the small AI on the server ----
+async function removeOnServer(file) {
+  const form = new FormData();
+  form.append("image", file);
+  const res = await fetch("/api/remove", { method: "POST", body: form });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "The server had a problem. Try again in a minute.");
+  }
+  return res.blob();
+}
+
 // ---- upload ----
 async function upload(file) {
   if (!file || busy) return;
@@ -49,20 +87,22 @@ async function upload(file) {
   $("result").hidden = true;
   $("status").textContent = "Removing background... please wait.";
   try {
-    const form = new FormData();
-    form.append("image", file);
-    const res = await fetch("/api/remove", { method: "POST", body: form });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.error || "The server had a problem. Try again in a minute.");
+    let blob, basic = false;
+    try {
+      blob = await removeInBrowser(file);
+    } catch (err) {
+      console.warn("Strong AI failed, using the server", err);
+      $("status").textContent = "Using the basic version... please wait.";
+      blob = await removeOnServer(file);
+      basic = true;
     }
-    cutout = await createImageBitmap(await res.blob());
+    cutout = await createImageBitmap(blob);
     URL.revokeObjectURL($("before").src);
     $("before").src = URL.createObjectURL(file);
     baseName = file.name.replace(/\.[^.]+$/, "");
     draw();
     $("result").hidden = false;
-    $("status").textContent = "Done!";
+    $("status").textContent = basic ? "Done (basic quality: the strong AI could not run)." : "Done!";
   } catch (err) {
     $("status").textContent = err instanceof TypeError ? "No connection. Check your internet." : err.message;
   } finally {
